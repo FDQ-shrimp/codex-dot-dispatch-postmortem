@@ -1,5 +1,7 @@
 # Windows Codex 更新后，dot 为什么无法向已有本机对话派单
 
+**重装系统或换电脑**　[Windows 自动修复脚本和安装说明](windows/README.md) · [下载完整 ZIP](https://github.com/FDQ-shrimp/codex-dot-dispatch-postmortem/archive/refs/heads/main.zip)。解压后进入 `windows` 目录，先按说明预检，再安装。
+
 **TL;DR**　更新后的远程执行器从普通 Roaming 下的 `web\chatgpt-desktop` 启动 `codex_app`，但该目录缺少 5 个插件文件，导致 `cmd.exe` 找不到启动脚本，dot 因而拿不到向已有本机对话派单的原生工具。
 
 [11 月 29 日续记](#11-月-29-日续记)记录了新版客户端关闭 TUN 后的代理设置、重启验收，以及验收后再次离线的经过。
