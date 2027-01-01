@@ -81,7 +81,15 @@ try {
     }
 
     $process = [Diagnostics.Process]::Start($start)
-    $process.Dispose()
+    # A switch may happen before the first scheduled poll. Only trust a
+    # launch record if both the PID and creation time match the live client.
+    try {
+        $ticks = $process.StartTime.ToUniversalTime().Ticks
+        # Win32_Process reports microseconds, DateTime reports 100 ns ticks.
+        $record = @{ key = "$($process.Id)-$($ticks - ($ticks % 10))"; proxy = $proxyUri }
+        [IO.File]::WriteAllText("$PSScriptRoot\proxy-launch.json", ($record | ConvertTo-Json -Compress))
+    } catch { Write-Verbose 'Launch metadata unavailable. The monitor will use its first observation.' }
+    finally { $process.Dispose() }
 } catch {
     if ($ShowErrors) {
         Add-Type -AssemblyName System.Windows.Forms

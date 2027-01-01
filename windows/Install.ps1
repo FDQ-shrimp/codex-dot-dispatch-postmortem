@@ -96,7 +96,8 @@ $triggers = @(
     New-ScheduledTaskTrigger -Once -At (Get-Date).AddMinutes(1) -RepetitionInterval (New-TimeSpan -Minutes 1)
 )
 $principal = New-ScheduledTaskPrincipal -UserId $user -LogonType Interactive -RunLevel Limited
-$settings = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -StartWhenAvailable -MultipleInstances IgnoreNew -ExecutionTimeLimit (New-TimeSpan -Minutes 1)
+# A cold PowerShell start can outlast one interval. Never overlap two runs.
+$settings = New-ScheduledTaskSettingsSet -Hidden -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -StartWhenAvailable -MultipleInstances IgnoreNew -ExecutionTimeLimit (New-TimeSpan -Minutes 3)
 if ($CheckOnly) {
     Write-Host 'Preflight OK. No installation changes made.'
     return
@@ -134,4 +135,4 @@ foreach ($entry in $links) {
 }
 Register-ScheduledTask -TaskPath '\' -TaskName $taskName -Action $action -Trigger $triggers -Principal $principal -Settings $settings -Force | Out-Null
 Write-Host "Installed in $root. The first scheduled check runs in about one minute."
-Write-Host 'When idle, quit ChatGPT completely and reopen it with the new shortcut.'
+Write-Host 'For a first installation, open ChatGPT from the proxy shortcut when idle. Upgrades take effect on the next check.'
